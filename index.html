@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#170d20">
+<title>Nikku ❤️ Safana — Our Little Love Story</title>
+<style>
+:root{--pink:#ff9bc5;--gold:#ffe1a6;--ink:#170d20}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#120b19;color:#fff;font-family:Georgia,serif}
+#scene{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#ui{position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.glass{background:#1c1029c9;border:1px solid #ffb5d766;border-radius:13px;padding:10px 13px;backdrop-filter:blur(9px);box-shadow:0 6px 28px #0005}
+.brand{font-size:12px;letter-spacing:1.8px;color:#ffd4e7;font-weight:bold}.small{font:11px/1.45 system-ui;color:#e8cbd9}
+#hint{position:absolute;left:50%;bottom:23%;transform:translateX(-50%);display:none;white-space:nowrap;font:12px system-ui;background:#1a1025dd;border:1px solid #ffb5d7;padding:9px 13px;border-radius:20px}
+#message{position:absolute;top:22%;left:50%;transform:translateX(-50%);width:min(88%,430px);text-align:center;font-size:clamp(17px,4vw,24px);color:#ffe2ee;text-shadow:0 2px 15px #ff6ba8;opacity:0;transition:opacity .4s}
+#controls{position:fixed;inset:0;pointer-events:none}
+#joy{position:absolute;left:18px;bottom:23px;width:124px;height:124px;border-radius:50%;background:#2a1837a8;border:1px solid #ffd2e288;pointer-events:auto;touch-action:none}
+#stick{position:absolute;left:36px;top:36px;width:50px;height:50px;border-radius:50%;background:#ffb6d8aa;border:2px solid #ffe9f3}
+#buttons{position:absolute;right:13px;bottom:22px;display:grid;grid-template-columns:repeat(2,67px);gap:8px;pointer-events:auto}
+.ctrl{height:56px;border-radius:18px;background:#291633e8;border:1px solid #ffc1dc;color:#fff;font:11px system-ui;font-weight:bold;touch-action:manipulation}
+.ctrl:active{background:#8d3e6b}
+#lookHelp{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);font:10px system-ui;color:#f4d9e5;white-space:nowrap;text-shadow:0 2px 5px #000}
+#start,#ending{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at center,#54304f 0%,#21152a 50%,#100a16 100%)}
+.dialog{width:min(520px,100%);text-align:center;padding:25px 21px;border-radius:22px;background:#21142bdc;border:1px solid #f5b8d588;box-shadow:0 0 55px #f66ca522}
+.eyebrow{font:11px system-ui;letter-spacing:3px;color:#ffd5e7}
+h1{font:700 clamp(30px,8vw,50px)/1.06 Georgia,serif;margin:13px 0;color:#ffe3ef;text-shadow:0 0 24px #ff82b4}
+p{font:14px/1.65 system-ui;color:#f0dce6}
+.main{border:0;border-radius:999px;padding:14px 24px;background:linear-gradient(100deg,#b64e83,#e78cb2);color:#fff;font:bold 14px system-ui;box-shadow:0 8px 25px #0005}
+.credit{font:10px system-ui;letter-spacing:1px;color:#eac6d7;margin-top:17px}
+#ending{display:none}
+#songInput{display:none}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="ui">
+ <div class="top">
+  <div class="glass"><div class="brand">NIKKU ❤️ SAFANA</div><div class="small">OUR LITTLE LOVE STORY</div></div>
+  <div class="glass small" id="chapter">A little world made for Phuljhadi ✨</div>
+ </div>
+ <div id="message"></div><div id="hint"></div>
+</div>
+<div id="controls">
+ <div id="joy"><div id="stick"></div></div>
+ <div id="buttons">
+  <button class="ctrl" id="hug">HUG ❤️</button>
+  <button class="ctrl" id="dance">DANCE ✨</button>
+  <button class="ctrl" id="letter">LOVE NOTE 💌</button>
+  <button class="ctrl" id="music">MUSIC: OFF</button>
+ </div>
+ <div id="lookHelp">Move with joystick • Drag right side to look • Walk near the glowing heart</div>
+</div>
+<div id="start"><div class="dialog">
+ <div class="eyebrow">A PERSONAL LITTLE UNIVERSE</div>
+ <h1>Nikku <span style="color:#ff9bc5">❤️</span><br>Safana</h1>
+ <p>For my Phuljhadi…<br>A little world, made with love, just for you.</p>
+ <button class="main" id="enter">ENTER OUR WORLD</button>
+ <div class="credit">DEVELOPED & CODED BY MR NAVIN (NIKKU)</div>
+ </div></div>
+<div id="ending"><div class="dialog">
+ <div class="eyebrow">A NOTE FOR PHULJHADI</div>
+ <h1>Every little light<br>leads me to you ❤️</h1>
+ <p>Nikku has one question for Safana…<br><b style="color:#ffd4e7">Will you keep making memories with me?</b></p>
+ <button class="main" id="closeEnd">ALWAYS ❤️</button>
+ <div class="credit">NIKKU ❤️ SAFANA</div>
+ </div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const host=document.getElementById('scene');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x201329);scene.fog=new THREE.Fog(0x201329,18,65);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,100);camera.position.set(0,3.3,10);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffd9e8,0x33233d,2));
+const keyLight=new THREE.DirectionalLight(0xffd5e5,2.3);keyLight.position.set(-5,10,7);keyLight.castShadow=true;scene.add(keyLight);
+const warm=new THREE.PointLight(0xff8fbd,35,22);warm.position.set(1,5,-4);scene.add(warm);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(70,70),new THREE.MeshStandardMaterial({color:0x33243a,roughness:.82}));floor.rotation.x=-Math.PI/2;floor.position.y=-.05;floor.receiveShadow=true;scene.add(floor);
+const mat=(c,rough=.7,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+const skinBoy=mat(0xb8795e),skinGirl=mat(0xe0a17e),hairBoy=mat(0x211713),hairGirl=mat(0x24151b),shirt=mat(0x31465e),dress=mat(0x9d426f,.55),pants=mat(0x202b3b),shoe=mat(0x17151c),white=mat(0xffeee9),eye=mat(0x21131a),gold=mat(0xffd18b,.3,.4);
+function sphere(parent,x,y,z,sx,sy,sz,m){let o=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
+function limb(parent,a,b,r1,r2,m){let v1=new THREE.Vector3(...a),v2=new THREE.Vector3(...b),d=v2.clone().sub(v1);let o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),12),m);o.position.copy(v1).add(v2).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());o.castShadow=true;parent.add(o);return o}
+function person(isGirl){
+ let g=new THREE.Group(),sm=isGirl?skinGirl:skinBoy,hm=isGirl?hairGirl:hairBoy,top=isGirl?dress:shirt;
+ // Body and head: human-proportioned procedural placeholder model.
+ sphere(g,0,1.45,0,.34,.52,.2,top);
+ sphere(g,0,2.18,0,.29,.34,.28,sm);
+ sphere(g,0,2.43,-.025,.3,.22,.29,hm);
+ if(isGirl){sphere(g,-.28,2.1,0,.12,.36,.16,hm);sphere(g,.28,2.1,0,.12,.36,.16,hm)}
+ else sphere(g,0,2.35,.2,.3,.13,.12,hm);
+ sphere(g,-.105,2.2,.245,.035,.045,.025,white);sphere(g,.105,2.2,.245,.035,.045,.025,white);
+ sphere(g,-.105,2.2,.267,.017,.025,.012,eye);sphere(g,.105,2.2,.267,.017,.025,.012,eye);
+ sphere(g,0,2.08,.26,.045,.025,.025,sm);
+ limb(g,[-.3,1.75,0],[-.42,1.12,.03],.12,.09,sm);limb(g,[.3,1.75,0],[.42,1.12,.03],.12,.09,sm);
+ limb(g,[-.15,1.05,0],[-.17,.18,0],.15,.11,pants);limb(g,[.15,1.05,0],[.17,.18,0],.15,.11,pants);
+ sphere(g,-.17,.12,.06,.13,.1,.23,shoe);sphere(g,.17,.12,.06,.13,.1,.23,shoe);
+ g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return g;
+}
+const nikku=person(false);nikku.position.set(-1.3,0,1);scene.add(nikku);
+const safana=person(true);safana.position.set(1.3,0,-1.2);scene.add(safana);
+function tree(x,z){let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,3,8),mat(0x49313a));trunk.position.set(x,1.5,z);scene.add(trunk);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.6,12,10),mat(0x34283d));crown.position.set(x,3.5,z);crown.scale.y=1.2;scene.add(crown)}
+for(let i=0;i<15;i++){let a=i/15*Math.PI*2;tree(Math.cos(a)*13,Math.sin(a)*13-3)}
+// Romantic arch and glowing heart
+const archMat=mat(0x9b637c,.35,.35);
+for(let x of [-3.3,3.3]){let col=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,4,12),archMat);col.position.set(x,2,-5);scene.add(col)}
+let arch=new THREE.Mesh(new THREE.TorusGeometry(3.3,.13,12,48,Math.PI),archMat);arch.position.set(0,4,-5);arch.rotation.z=Math.PI;scene.add(arch);
+const heartShape=new THREE.Shape();heartShape.moveTo(0,0);heartShape.bezierCurveTo(-.7,.8,-1.7,.1,0,-1.1);heartShape.bezierCurveTo(1.7,.1,.7,.8,0,0);
+const heart=new THREE.Mesh(new THREE.ShapeGeometry(heartShape),new THREE.MeshBasicMaterial({color:0xff6fae,side:THREE.DoubleSide}));heart.position.set(0,3,-4.65);heart.scale.set(.75,.75,.75);scene.add(heart);
+const heartLight=new THREE.PointLight(0xff4e9c,8,10);heartLight.position.set(0,3,-4);scene.add(heartLight);
+for(let i=0;i<28;i++){let p=new THREE.PointLight(0xffb7d2,.7,4);let a=i/28*Math.PI*2;p.position.set(Math.cos(a)*5,1.3+Math.sin(i*2)*1.8,-4+Math.sin(a)*5);scene.add(p)}
+// A tiny path of warm lanterns
+for(let i=0;i<7;i++){let z=5-i*1.8;for(let x of [-4,4]){let l=new THREE.PointLight(0xffb36b,1.3,5);l.position.set(x,1.4,z);scene.add(l);let orb=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshBasicMaterial({color:0xffc27a}));orb.position.copy(l.position);scene.add(orb)}}
+let yaw=0,pitch=-.12,started=false,move={x:0,y:0},look=null,actionUntil=0,action='idle';
+const msg=document.getElementById('message'),hint=document.getElementById('hint');
+function say(t){msg.textContent=t;msg.style.opacity=1;clearTimeout(say.timer);say.timer=setTimeout(()=>msg.style.opacity=0,4200)}
+function pose(name){action=name;actionUntil=performance.now()+2200;if(name==='hug')say('A warm hug for my Phuljhadi… ❤️');if(name==='dance')say('One little dance, just for us. ✨');}
+document.getElementById('hug').onclick=()=>pose('hug');document.getElementById('dance').onclick=()=>pose('dance');
+document.getElementById('letter').onclick=()=>document.getElementById('ending').style.display='flex';
+document.getElementById('closeEnd').onclick=()=>document.getElementById('ending').style.display='none';
+document.getElementById('music').onclick=()=>{say('Add your own romantic song file to the project to enable music.');};
+document.getElementById('enter').onclick=()=>{started=true;document.getElementById('start').style.display='none';say('Welcome, Nikku and Safana. This little world is yours. ❤️');};
+const joy=document.getElementById('joy'),stick=document.getElementById('stick');
+function jmove(e){let r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy),m=40;if(l>m){dx=dx/l*m;dy=dy/l*m}move.x=dx/m;move.y=dy/m;stick.style.transform=`translate(${dx}px,${dy}px)`}
+joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);jmove(e)});joy.addEventListener('pointermove',e=>{if(e.buttons)jmove(e)});function jr(){move.x=move.y=0;stick.style.transform='translate(0,0)'}joy.addEventListener('pointerup',jr);joy.addEventListener('pointercancel',jr);
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')look={x:e.clientX,y:e.clientY};if(e.pointerType==='mouse'&&started)renderer.domElement.requestPointerLock?.()});
+document.addEventListener('pointermove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.002;pitch-=e.movementY*.002}else if(e.pointerType==='touch'&&look){yaw-=(e.clientX-look.x)*.005;pitch-=(e.clientY-look.y)*.004;look={x:e.clientX,y:e.clientY}}pitch=THREE.MathUtils.clamp(pitch,-.75,.55)});
+document.addEventListener('pointerup',e=>{if(e.pointerType==='touch')look=null});
+let last=performance.now();
+function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;let t=now*.001;
+heart.scale.setScalar(.75+Math.sin(t*3)*.055);
+heartLight.intensity=7+Math.sin(t*3)*2;
+if(started){let forward=-move.y,side=move.x;let speed=3.2;let dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt,dz=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed*dt;nikku.position.x+=dx;nikku.position.z+=dz;nikku.rotation.y=yaw;
+let dist=nikku.position.distanceTo(safana.position);if(dist<2.3){hint.style.display='block';hint.textContent='You are close to Safana ❤️';}else hint.style.display='none';
+let target=new THREE.Vector3(nikku.position.x+Math.sin(yaw)*7,3.1,nikku.position.z+Math.cos(yaw)*7);camera.position.lerp(new THREE.Vector3(nikku.position.x-Math.sin(yaw)*6,3.4,nikku.position.z-Math.cos(yaw)*6),.045);camera.lookAt(nikku.position.x,1.5,nikku.position.z-1);
+if(now<actionUntil){let pulse=Math.sin(t*10)*.07;if(action==='dance'){nikku.rotation.y+=Math.sin(t*8)*.35;nikku.position.y=Math.abs(Math.sin(t*8))*.12;safana.rotation.y=Math.sin(t*8)*.2}else if(action==='hug'){nikku.position.lerp(safana.position.clone().add(new THREE.Vector3(-.6,0,.4)),.025);safana.position.lerp(nikku.position.clone().add(new THREE.Vector3(.7,0,-.3)),.02);}}
+else{nikku.position.y=0;safana.rotation.y=Math.sin(t*.7)*.12}
+}
+renderer.render(scene,camera)}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
